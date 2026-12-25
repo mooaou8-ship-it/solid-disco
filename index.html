@@ -2576,10 +2576,41 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                     <div class="reply-input-group">
                         <input type="text" id="replyInput_${t.docId || t.timestamp}" value="${t.reply === 'รอแอดมินตอบกลับ' ? '' : t.reply}" placeholder="พิมพ์คำตอบจากแอดมิน...">
                         <button onclick="replyCloudTicket('${t.docId || ''}', ${t.timestamp})">ตอบกลับ</button>
+                        <button type="button" onclick="deleteSupportTicket('${t.docId || ''}', ${Number(t.timestamp) || 0})" style="background:#dc2626;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-weight:700;">🗑️ ลบข้อความนี้</button>
                     </div>
                 </div>
             `).join('');
         }
+
+        window.deleteSupportTicket = async function(docId, timestamp) {
+            if (!isAdmin() || !currentUser || !db) {
+                showAlert('เฉพาะผู้ดูแลระบบที่เข้าสู่ระบบแล้วเท่านั้นจึงจะลบข้อความได้');
+                return;
+            }
+            const confirmed = await window.crgConfirm(
+                'ต้องการลบข้อความสอบถามรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้',
+                'ยืนยันลบข้อความ',
+                'ยกเลิก',
+                true
+            );
+            if (!confirmed) return;
+
+            try {
+                if (docId) {
+                    const ticketRef = doc(db, 'artifacts', appId, 'public', 'data', 'tickets', docId);
+                    await deleteDoc(ticketRef);
+                    window.cloudTickets = (window.cloudTickets || []).filter(ticket => ticket.docId !== docId);
+                } else {
+                    localTicketsFallback = localTicketsFallback.filter(ticket => Number(ticket.timestamp) !== Number(timestamp));
+                }
+                renderAdminTickets();
+                renderMyTickets();
+                showAlert('ลบข้อความรายการนี้เรียบร้อยแล้ว');
+            } catch (error) {
+                console.error('Delete support ticket failed:', error);
+                showAlert('ลบข้อความไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore Rules แล้วลองใหม่');
+            }
+        };
 
         window.deleteAllSupportTickets = async function() {
             if (!isAdmin() || !currentUser || !db) {
