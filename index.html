@@ -1872,20 +1872,31 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             const isProtectedAdmin = currentUserIsAdmin || PROTECTED_ADMIN_UIDS.has(user.uid) || isProtectedAdminName(fullName);
             if (!isProtectedAdmin && (profile.disabled === true || profile.status === 'banned')) throw new Error('Account is disabled');
 
-            const banChecks = isProtectedAdmin ? [] : [
-                getDoc(doc(db, 'banned_users', user.uid)),
-                ...(employeeCode ? [getDoc(doc(db, 'banned_users', employeeCode))] : []),
-                ...(fullName ? [getDoc(doc(db, 'banned_users', fullName))] : [])
-            ];
-            const banSnaps = await Promise.all(banChecks);
-            if (!isProtectedAdmin && banSnaps.some(snap => snap.exists())) throw new Error('Account is banned');
-
-            const settingsSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'settings'));
-            if (!isProtectedAdmin && settingsSnap.exists()) {
-                const bans = settingsSnap.data().bannedEmployees;
-                if (Array.isArray(bans) && [employeeCode, fullName].filter(Boolean).some(value =>
-                    bans.some(b => String(b).trim().toLocaleLowerCase('th') === value.trim().toLocaleLowerCase('th'))
-                )) throw new Error('Employee name is banned');
+            // Check the canonical ban list in the shared settings document.
+            // Do not make login depend on reads from the optional banned_users collection:
+            // older Firestore deployments may not have matching read rules, which would
+            // otherwise reject every employee before the app can open.
+            if (!isProtectedAdmin) {
+                try {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'settings');
+                    const settingsSnap = await getDoc(settingsRef);
+                    if (settingsSnap.exists()) {
+                        const bans = settingsSnap.data().bannedEmployees;
+                        const identityValues = [employeeCode, fullName]
+                            .map(value => String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('th'))
+                            .filter(Boolean);
+                        const isNameOrCodeBanned = Array.isArray(bans) && bans.some(item => {
+                            const bannedValue = String(item || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('th');
+                            return bannedValue && identityValues.includes(bannedValue);
+                        });
+                        if (isNameOrCodeBanned) throw new Error('Employee name is banned');
+                    }
+                } catch (banCheckError) {
+                    if (banCheckError && banCheckError.message === 'Employee name is banned') throw banCheckError;
+                    // A temporary rules/network read error must not lock out all valid accounts.
+                    // Log for administrators; publish matching Firestore Rules to restore strict ban checks.
+                    console.error('Ban-list check unavailable; allowing otherwise valid account to continue:', banCheckError);
+                }
             }
 
             if (openApp) {
