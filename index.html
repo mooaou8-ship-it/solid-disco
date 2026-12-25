@@ -1526,11 +1526,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                     stopCloudListeners();
                     hideLoadingScreen();
                     showLoginScreen();
+                    const closure = document.getElementById('crgTemporaryClosureScreen');
+                    if (closure) closure.style.display = 'flex';
                     return;
                 }
                 showLoadingScreen('กำลังตรวจสอบบัญชี สิทธิ์การใช้งาน และเชื่อมต่อฐานข้อมูล...');
                 try {
                     await validateSignedInAccount(user, true);
+                    const closure = document.getElementById('crgTemporaryClosureScreen');
+                    if (!currentUserIsAdmin) {
+                        // Keep the public site suspended; only verified admin accounts may enter.
+                        stopCloudListeners();
+                        hideLoadingScreen();
+                        if (closure) closure.style.display = 'flex';
+                        return;
+                    }
+                    if (closure) closure.style.display = 'none';
                     setupCloudListeners();
                     hideLoadingScreen();
                 } catch (e) {
@@ -2962,6 +2973,17 @@ window.crgConfirm = function(message, title = 'ยืนยันการทำ
 </script>
 
 
+
+<script>
+window.crgAdminLoginEntry = function() {
+  const notice = document.getElementById('crgTemporaryClosureScreen');
+  if (notice) notice.style.display = 'none';
+  const login = document.getElementById('loginScreen');
+  if (login) login.style.display = 'flex';
+  document.body.style.overflow = '';
+};
+</script>
+
 <!-- CRG temporary closure: blocks the entire site until manually removed by the site owner -->
 <section id="crgTemporaryClosureScreen" role="alertdialog" aria-modal="true" aria-labelledby="crgClosureTitle">
   <div class="closure-paper">
@@ -2977,6 +2999,7 @@ window.crgConfirm = function(message, title = 'ยืนยันการทำ
     </div>
     <div class="closure-status"><strong>สถานะ:</strong> ปิดให้บริการชั่วคราว<br><strong>กำหนดเปิดใช้งาน:</strong> จะแจ้งให้ทราบอีกครั้งเมื่อการตรวจสอบแล้วเสร็จ</div>
     <div class="closure-footer">ประกาศโดยผู้ดูแลระบบ CRG Employee Manual<br>ขออภัยในความไม่สะดวก</div>
+    <button type="button" onclick="window.crgAdminLoginEntry()" style="display:block;margin:18px auto 0;padding:10px 18px;border:1px solid #64748b;background:#fff;color:#334155;font:600 13px 'Prompt',sans-serif;cursor:pointer">สำหรับผู้ดูแลระบบ · เข้าสู่ระบบ</button>
   </div>
 </section>
 
