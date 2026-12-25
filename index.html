@@ -147,7 +147,7 @@
         /* Category Header & Step Cards */
         .category-header { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 14px 18px; border-radius: 16px; font-weight: 700; font-size: 15px; margin-bottom: 16px; line-height: 1.4; }
 
-        .step-card { background: white; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+        .step-card { background: white; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); scroll-margin-top: 112px; }
         .step-header { display: flex; gap: 14px; margin-bottom: 10px; align-items: flex-start; }
         .step-num { width: 34px; height: 34px; background: #2563eb; color: white; font-weight: 700; font-size: 15px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(37,99,235,0.3); font-family: 'Prompt', sans-serif; }
         
@@ -1927,22 +1927,20 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
         };
 
         window.switchTab = function(tabId) {
-            const overlay = document.getElementById('tabLoadingOverlay');
-            if (overlay) overlay.style.display = 'flex';
-
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
+
             const btn = document.getElementById('btn-' + tabId);
             const content = document.getElementById('content-' + tabId);
             if (btn) btn.classList.add('active');
+            if (content) content.classList.add('active');
 
-            // Simulate quick smooth loading for tab switching with centered overlay
-            setTimeout(() => {
-                if (content) content.classList.add('active');
-                if (overlay) overlay.style.display = 'none';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }, 600);
+            // เปิดหมวดที่เลือกแล้วเลื่อนไปยังขั้นตอนแรกทันที ผู้ใช้เลื่อนอ่านขั้นตอนถัดไปเอง
+            requestAnimationFrame(() => {
+                const firstStep = content?.querySelector('.step-card');
+                const target = firstStep || content?.querySelector('.category-header') || content;
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
         };
 
         window.clearCloudVisitLogs = async function() {
