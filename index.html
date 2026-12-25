@@ -1883,10 +1883,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                     if (settingsSnap.exists()) {
                         const bans = settingsSnap.data().bannedEmployees;
                         const identityValues = [employeeCode, fullName]
-                            .map(value => String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('th'))
+                            .map(value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('th'))
                             .filter(Boolean);
                         const isNameOrCodeBanned = Array.isArray(bans) && bans.some(item => {
-                            const bannedValue = String(item || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('th');
+                            const bannedValue = String(item || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('th');
                             return bannedValue && identityValues.includes(bannedValue);
                         });
                         if (isNameOrCodeBanned) throw new Error('Employee name is banned');
