@@ -1009,6 +1009,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                     </div>
                 </div>
 
+                <!-- Search manuals by category, heading, or step text -->
+                <div style="position:relative;margin:0 0 12px;">
+                    <label for="manualSearchInput" style="display:block;font-size:13px;font-weight:700;color:#334155;margin:0 0 6px;">🔎 ค้นหาคู่มือ</label>
+                    <input id="manualSearchInput" type="search" placeholder="พิมพ์ชื่อหมวดหมู่หรือเนื้อหาที่ต้องการค้นหา..." oninput="filterManualCategories(this.value)" autocomplete="off" style="width:100%;background:#fff;">
+                    <div id="manualSearchStatus" role="status" aria-live="polite" style="font-size:12px;color:#64748b;margin-top:5px;">ค้นหาได้จากชื่อหมวดหมู่และรายละเอียดขั้นตอน</div>
+                </div>
                 <!-- Dynamic Navigation Tabs Header -->
                 <div id="dynamicTabNav" class="tab-nav"></div>
 
@@ -1924,6 +1930,40 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             localStorage.removeItem('crg_employee_name');
             if (auth) await signOut(auth).catch(() => {});
             location.reload();
+        };
+
+        window.filterManualCategories = function(query) {
+            const term = String(query || '').trim().toLocaleLowerCase('th');
+            const navEl = document.getElementById('dynamicTabNav');
+            const statusEl = document.getElementById('manualSearchStatus');
+            if (!navEl) return;
+
+            const matches = globalCategories.filter(cat => {
+                const searchableText = [
+                    cat.title,
+                    cat.headerText,
+                    ...(cat.steps || []).flatMap(step => [step.title, step.desc])
+                ].filter(Boolean).join(' ').toLocaleLowerCase('th');
+                return !term || searchableText.includes(term);
+            });
+
+            navEl.querySelectorAll('.tab-btn').forEach(btn => {
+                const categoryId = btn.id.replace(/^btn-/, '');
+                btn.style.display = matches.some(cat => String(cat.id) === categoryId) ? '' : 'none';
+            });
+
+            if (statusEl) {
+                statusEl.textContent = term
+                    ? (matches.length ? 'พบ ' + matches.length + ' หมวดหมู่ที่เกี่ยวข้อง' : 'ไม่พบคู่มือที่ตรงกับคำค้น ลองใช้คำอื่น')
+                    : 'ค้นหาได้จากชื่อหมวดหมู่และรายละเอียดขั้นตอน';
+            }
+
+            if (term && matches.length) {
+                const activeBtn = navEl.querySelector('.tab-btn.active');
+                if (!activeBtn || activeBtn.style.display === 'none') {
+                    window.switchTab(matches[0].id);
+                }
+            }
         };
 
         window.switchTab = function(tabId) {
