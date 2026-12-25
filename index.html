@@ -1801,7 +1801,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             document.getElementById('registerFields').style.display = accountMode === 'register' ? 'block' : 'none';
             document.getElementById('accountSubmitButton').textContent = accountMode === 'register' ? 'สร้างบัญชีและเข้าใช้งาน' : 'เข้าสู่ระบบ';
             document.getElementById('showLoginMode').className = accountMode === 'login' ? 'py-2.5 rounded-xl font-bold text-sm bg-blue-600 text-white' : 'py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700';
-            document.getElementById('showRegisterMode').className = accountMode === 'register' ? 'py-2.5 rounded-xl font-bold text-sm bg-blue-600 text-white' : 'py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700';
+            document.getElementById('showRegisterMode').className = accountMode === 'register' ? 'py-2.5 rounded-xl font-bold text-sm bg-blue-600 text-white' : 'py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700';\n            const registerModeButton = document.getElementById('showRegisterMode');\n            if (registerModeButton) registerModeButton.style.display = CRG_TEMPORARY_SUSPENSION ? 'none' : 'block';
             document.getElementById('accountPassword').autocomplete = accountMode === 'register' ? 'new-password' : 'current-password';
             const forgotButton = document.getElementById('forgotPasswordRequestButton');
             const forgotPanel = document.getElementById('forgotPasswordRequestPanel');
@@ -1920,8 +1920,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             if (CRG_TEMPORARY_SUSPENSION && !currentUserIsAdmin) throw new Error('CRG_SYSTEM_MAINTENANCE');\n\n            if (openApp) {\n                const displayName = fullName || user.email || 'พนักงาน';
                 localStorage.setItem('crg_employee_name', displayName);
                 document.getElementById('loggedUserDisplay').innerText = 'พนักงาน: ' + displayName;
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('loginScreen').style.display = 'none';\n                const closureScreen = document.getElementById('crgTemporaryClosureScreen');\n                if (closureScreen) closureScreen.style.display = 'none';\n                document.body.style.overflow = '';\n                document.getElementById('mainApp').style.display = 'block';
                 checkAdminStateUI();
             }
             return profile;
