@@ -1004,7 +1004,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            <span id="displayUpdateDateText">อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69</span>
+                            <span id="displayUpdateDateText">อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69</span>
                         </div>
                     </div>
                 </div>
@@ -1133,7 +1133,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                         <div class="admin-group" style="background: #eff6ff; padding: 14px; border-radius: 14px; border: 1px solid #bfdbfe; margin-bottom: 14px;">
                             <label style="color: #1e40af; font-size: 14px; font-weight: 800;">📅 ข้อความวันที่อัปเดตระบบล่าสุด (Banner Badge)</label>
                             <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">พิมพ์ข้อความวันที่อัปเดตใหม่เพื่อแสดงบน Banner ด้านหน้าแอป (จะแสดงพร้อมคำว่า อัปเดตระบบล่าสุด)</div>
-                            <input type="text" id="inputUpdateDateText" placeholder="เช่น อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69">
+                            <input type="text" id="inputUpdateDateText" placeholder="เช่น อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69">
                         </div>
 
                         <div class="admin-group">
@@ -1476,13 +1476,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                         localStorage.setItem('crg_maintenance', data.maintenance ? 'true' : 'false');
                         checkMaintenanceState();
                     }
-                    if (data.updateDateText) {
-                        document.getElementById('displayUpdateDateText').innerText = data.updateDateText;
-                        document.getElementById('inputUpdateDateText').value = data.updateDateText;
-                    } else {
-                        document.getElementById('displayUpdateDateText').innerText = 'อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69';
-                        document.getElementById('inputUpdateDateText').value = 'อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69';
-                    }
+                    // Always show the actual latest website release date; ignore stale dates saved in older Firestore settings.
+                    document.getElementById('displayUpdateDateText').innerText = 'อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69';
+                    document.getElementById('inputUpdateDateText').value = 'อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69';
                     if (data.creatorName) {
                         document.getElementById('displayCreatorName').innerText = data.creatorName;
                         document.getElementById('inputCreatorName').value = data.creatorName;
@@ -1511,7 +1507,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                 } else {
                     setDoc(configDocRef, {
                         maintenance: false,
-                        updateDateText: 'อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69',
+                        updateDateText: 'อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69',
                         creatorName: 'ชนาธิป ปิ่นทอง',
                         managerName: 'คุณสมศักดิ์ สุขใจ',
                         branchName: 'KFC สาขาบิ๊กซี นครสวรรค์',
@@ -2257,7 +2253,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             const manager = document.getElementById('inputManagerName').value.trim();
             const branch = document.getElementById('inputBranchName').value.trim();
 
-            const finalUpdateText = updateDateText || 'อัปเดตระบบล่าสุด ณ วันที่ 12 ต.ค. 69';
+            const finalUpdateText = updateDateText || 'อัปเดตระบบล่าสุด ณ วันที่ 26 ธ.ค. 69';
             document.getElementById('displayUpdateDateText').innerText = finalUpdateText;
             document.getElementById('displayCreatorName').innerText = creator || 'ชนาธิป ปิ่นทอง';
             document.getElementById('displayManagerName').innerText = manager || 'คุณสมศักดิ์ สุขใจ';
