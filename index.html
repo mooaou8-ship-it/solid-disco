@@ -2591,9 +2591,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                 showAlert('ไม่มีข้อความติดต่อแอดมินให้ลบ');
                 return;
             }
-            const firstConfirm = confirm(`ยืนยันลบข้อความติดต่อแอดมินทั้งหมด ${currentTickets.length} รายการหรือไม่?\n\nรวมทั้งข้อความที่ยังไม่ได้ตอบและข้อความที่ตอบแล้ว`);
+            // Use the in-page confirmation dialog instead of window.confirm,
+            // which may be blocked or unsupported in mobile browsers / embedded webviews.
+            const firstConfirm = await window.crgConfirm(
+                `ยืนยันลบข้อความติดต่อแอดมินทั้งหมด ${currentTickets.length} รายการหรือไม่?\n\nรวมทั้งข้อความที่ยังไม่ได้ตอบและข้อความที่ตอบแล้ว`,
+                'ยืนยันลบข้อความทั้งหมด',
+                'ตรวจสอบอีกครั้ง',
+                true
+            );
             if (!firstConfirm) return;
-            const secondConfirm = confirm('ยืนยันครั้งสุดท้าย: ข้อความที่ลบจะไม่สามารถกู้คืนจากระบบนี้ได้ ต้องการดำเนินการต่อหรือไม่?');
+            const secondConfirm = await window.crgConfirm(
+                'ยืนยันครั้งสุดท้าย: ข้อความที่ลบจะไม่สามารถกู้คืนจากระบบนี้ได้ ต้องการดำเนินการต่อหรือไม่?',
+                'ยืนยันการลบถาวร',
+                'ลบข้อความทั้งหมด',
+                true
+            );
             if (!secondConfirm) return;
 
             try {
