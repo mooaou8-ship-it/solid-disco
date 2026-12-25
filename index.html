@@ -1009,6 +1009,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                     </div>
                 </div>
 
+                <section id="branchAnnouncementsPanel" aria-labelledby="branchAnnouncementsHeading" style="background:#fff;border:1px solid #dbe4f0;border-radius:18px;padding:16px;margin:0 0 18px;box-shadow:0 5px 18px rgba(15,23,42,.04);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <h2 id="branchAnnouncementsHeading" style="font-size:16px;font-weight:800;color:#172554;">📢 ประกาศข่าวสารประจำสาขา</h2>
+                        <span id="announcementCount" style="font-size:11px;color:#64748b;">0 ประกาศ</span>
+                    </div>
+                    <div id="branchAnnouncementsList" aria-live="polite" style="display:grid;gap:10px;"><p style="font-size:13px;color:#64748b;">กำลังโหลดประกาศ...</p></div>
+                </section>
+
                 <!-- Search manuals by category, heading, or step text -->
                 <div style="position:relative;margin:0 0 12px;">
                     <label for="manualSearchInput" style="display:block;font-size:13px;font-weight:700;color:#334155;margin:0 0 6px;">🔎 ค้นหาคู่มือ</label>
@@ -1040,6 +1048,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                         <button type="button" class="admin-tab-btn" id="admTabBtn-categories" onclick="switchAdminSubTab('categories')">2. จัดการหมวดหมู่/เนื้อหา</button>
                         <button type="button" class="admin-tab-btn" id="admTabBtn-footer" onclick="switchAdminSubTab('footer')">3. ข้อมูลส่วนท้ายและวันที่</button>
                         <button type="button" class="admin-tab-btn" id="admTabBtn-tickets" onclick="switchAdminSubTab('tickets')">4. ตอบคำถามพนักงาน (<span id="ticketCountBadge">0</span>)</button>
+                        <button type="button" class="admin-tab-btn" id="admTabBtn-announcements" onclick="switchAdminSubTab('announcements')">5. ประกาศข่าวสาร</button>
                         <button type="button" class="admin-tab-btn" id="admTabBtn-employees" onclick="switchAdminSubTab('employees'); loadAllEmployeeAccounts()">6. รายชื่อพนักงาน</button>
                     </div>
 
@@ -1155,6 +1164,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                             <input type="text" id="inputBranchName" placeholder="ชื่อสาขา...">
                         </div>
                         <button type="button" class="save-modal-btn" style="margin-top: 14px;" onclick="saveFooterConfig()">บันทึกข้อมูลส่วนท้ายและข้อความอัปเดต</button>
+                    </div>
+
+                    <!-- Sub Tab: Branch announcements -->
+                    <div id="admSubTab-announcements" style="display:none;">
+                        <section class="admin-group" style="padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;margin-bottom:14px;">
+                            <label style="font-size:15px;font-weight:800;color:#1e40af;">📢 สร้างประกาศใหม่</label>
+                            <div class="admin-group"><label for="announcementTypeInput">ประเภทประกาศ</label>
+                                <select id="announcementTypeInput"><option value="info">📘 ข่าวสารทั่วไป</option><option value="important">⚠️ ประกาศสำคัญ</option><option value="urgent">🚨 แจ้งเตือนเร่งด่วน</option></select>
+                            </div>
+                            <div class="admin-group"><label for="announcementTitleInput">หัวข้อประกาศ</label><input id="announcementTitleInput" type="text" maxlength="120" placeholder="เช่น แจ้งเปลี่ยนขั้นตอนการทำงาน"></div>
+                            <div class="admin-group"><label for="announcementBodyInput">รายละเอียด</label><textarea id="announcementBodyInput" rows="4" maxlength="2000" placeholder="พิมพ์รายละเอียดที่ต้องการแจ้งพนักงาน..."></textarea></div>
+                            <button type="button" class="save-modal-btn" style="margin-top:12px;" onclick="publishBranchAnnouncement()">📤 เผยแพร่ประกาศ</button>
+                            <p style="font-size:11px;color:#64748b;margin-top:8px;">ประกาศจะแสดงให้พนักงานทุกคนที่เข้าสู่ระบบเห็น และบันทึกไว้ใน Firebase</p>
+                        </section>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><label style="font-size:14px;font-weight:800;">รายการประกาศที่เผยแพร่</label><button type="button" class="close-modal-btn" style="flex:0 0 auto;padding:8px 12px;" onclick="renderAdminAnnouncements()">🔄 รีเฟรชรายการ</button></div>
+                        <div id="adminAnnouncementsList" style="display:grid;gap:10px;margin-top:10px;"><p style="font-size:13px;color:#64748b;">กำลังโหลด...</p></div>
                     </div>
 
                     <!-- Sub Tab: All employee accounts -->
@@ -1478,6 +1503,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             cloudListenerUnsubscribers.push(onSnapshot(configDocRef, (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.data();
+                    window.branchAnnouncements = Array.isArray(data.announcements) ? data.announcements : [];
+                    renderBranchAnnouncements();
+                    renderAdminAnnouncements();
                     if (data.maintenance !== undefined) {
                         localStorage.setItem('crg_maintenance', data.maintenance ? 'true' : 'false');
                         checkMaintenanceState();
@@ -1518,7 +1546,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                         managerName: 'คุณสมศักดิ์ สุขใจ',
                         branchName: 'KFC สาขาบิ๊กซี นครสวรรค์',
                         categories: DEFAULT_CATEGORIES,
-                        bannedEmployees: []
+                        bannedEmployees: [],
+                        announcements: []
                     });
                 }
             }, (err) => console.log("Config snapshot error:", err)));
@@ -2262,12 +2291,76 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
         };
 
         window.switchAdminSubTab = function(subTabId) {
-            ['general', 'categories', 'footer', 'tickets', 'requests', 'employees'].forEach(t => {
+            ['general', 'categories', 'footer', 'tickets', 'requests', 'employees', 'announcements'].forEach(t => {
                 const panel = document.getElementById('admSubTab-' + t);
                 const button = document.getElementById('admTabBtn-' + t);
                 if (panel) panel.style.display = (t === subTabId) ? 'block' : 'none';
                 if (button) button.classList.toggle('active', t === subTabId);
             });
+        };
+
+        // Announcements use the existing settings document; no new collection is created.
+        window.branchAnnouncements = window.branchAnnouncements || [];
+        function formatAnnouncementDate(value) {
+            return new Date(Number(value) || Date.now()).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+        function announcementTypeLabel(type) {
+            return type === 'urgent' ? '🚨 แจ้งเตือนเร่งด่วน' : type === 'important' ? '⚠️ ประกาศสำคัญ' : '📘 ข่าวสารทั่วไป';
+        }
+        function renderBranchAnnouncements() {
+            const list = document.getElementById('branchAnnouncementsList');
+            const count = document.getElementById('announcementCount');
+            if (!list) return;
+            const items = [...(window.branchAnnouncements || [])].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+            if (count) count.textContent = items.length + ' ประกาศ';
+            list.replaceChildren();
+            if (!items.length) { const empty=document.createElement('p'); empty.textContent='ยังไม่มีประกาศข่าวสารจากผู้ดูแลระบบ'; empty.style.cssText='font-size:13px;color:#64748b;padding:8px 2px;'; list.appendChild(empty); return; }
+            items.forEach(item => {
+                const card=document.createElement('article');
+                const accent=item.type==='urgent'?'#dc2626':item.type==='important'?'#d97706':'#2563eb';
+                card.style.cssText='border:1px solid #e2e8f0;border-left:4px solid '+accent+';border-radius:12px;padding:12px;background:#f8fafc;';
+                const tag=document.createElement('div'); tag.textContent=announcementTypeLabel(item.type); tag.style.cssText='font-size:11px;font-weight:800;color:'+accent+';margin-bottom:4px;';
+                const heading=document.createElement('h3'); heading.textContent=item.title||'ประกาศจากสาขา'; heading.style.cssText='font-size:14px;font-weight:800;color:#172033;margin-bottom:4px;';
+                const body=document.createElement('p'); body.textContent=item.body||''; body.style.cssText='font-size:13px;color:#475569;white-space:pre-wrap;overflow-wrap:anywhere;';
+                const date=document.createElement('p'); date.textContent='🕒 '+formatAnnouncementDate(item.createdAt); date.style.cssText='font-size:10px;color:#94a3b8;margin-top:8px;';
+                card.append(tag,heading,body,date); list.appendChild(card);
+            });
+        }
+        window.renderAdminAnnouncements = function() {
+            const list=document.getElementById('adminAnnouncementsList'); if(!list)return;
+            const items=[...(window.branchAnnouncements||[])].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+            list.replaceChildren();
+            if(!items.length){const empty=document.createElement('p');empty.textContent='ยังไม่มีประกาศที่เผยแพร่';empty.style.cssText='font-size:13px;color:#64748b;padding:10px;';list.appendChild(empty);return;}
+            items.forEach(item=>{
+                const card=document.createElement('div');card.style.cssText='display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fff;';
+                const details=document.createElement('div');details.style.cssText='flex:1;min-width:180px;';
+                const title=document.createElement('strong');title.textContent=item.title||'ประกาศจากสาขา';title.style.cssText='display:block;font-size:13px;color:#172033;';
+                const meta=document.createElement('p');meta.textContent=announcementTypeLabel(item.type)+' · '+formatAnnouncementDate(item.createdAt);meta.style.cssText='font-size:11px;color:#64748b;margin-top:3px;';
+                const body=document.createElement('p');body.textContent=item.body||'';body.style.cssText='font-size:12px;color:#475569;margin-top:5px;white-space:pre-wrap;';
+                details.append(title,meta,body);
+                const del=document.createElement('button');del.type='button';del.textContent='🗑️ ลบ';del.className='close-modal-btn';del.style.cssText='flex:0 0 auto;padding:8px 12px;background:#dc2626;';del.addEventListener('click',()=>window.deleteBranchAnnouncement(item.id));
+                card.append(details,del);list.appendChild(card);
+            });
+        };
+        window.publishBranchAnnouncement = async function() {
+            if(!currentUserIsAdmin||!currentUser||!db){showAlert('เฉพาะผู้ดูแลระบบที่เข้าสู่ระบบแล้วเท่านั้นจึงเผยแพร่ประกาศได้');return;}
+            const titleEl=document.getElementById('announcementTitleInput'), bodyEl=document.getElementById('announcementBodyInput'), typeEl=document.getElementById('announcementTypeInput');
+            const title=titleEl.value.trim(), body=bodyEl.value.trim();
+            if(!title||!body){showAlert('กรุณากรอกหัวข้อและรายละเอียดประกาศให้ครบ');return;}
+            const items=[...(window.branchAnnouncements||[])];
+            items.unshift({id:'ann-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title,body,type:typeEl.value,createdAt:Date.now(),createdBy:currentAdminDisplayName||currentUser.email||'ผู้ดูแลระบบ'});
+            try{
+                const ref=doc(db,'artifacts',appId,'public','data','config','settings');
+                await updateDoc(ref,{announcements:items});window.branchAnnouncements=items;renderBranchAnnouncements();renderAdminAnnouncements();titleEl.value='';bodyEl.value='';showAlert('เผยแพร่ประกาศให้พนักงานทุกคนเรียบร้อยแล้ว');
+            }catch(error){console.error('Publish announcement failed:',error);showAlert('เผยแพร่ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและ Firestore Rules');}
+        };
+        window.deleteBranchAnnouncement = async function(id) {
+            if(!currentUserIsAdmin||!currentUser||!db){showAlert('เฉพาะผู้ดูแลระบบที่เข้าสู่ระบบแล้วเท่านั้นจึงลบประกาศได้');return;}
+            const item=(window.branchAnnouncements||[]).find(entry=>entry.id===id);if(!item)return;
+            if(!(await window.crgConfirm('ต้องการลบประกาศ "'+item.title+'" หรือไม่?','ยืนยันลบประกาศ','ลบประกาศ',true)))return;
+            const items=(window.branchAnnouncements||[]).filter(entry=>entry.id!==id);
+            try{const ref=doc(db,'artifacts',appId,'public','data','config','settings');await updateDoc(ref,{announcements:items});window.branchAnnouncements=items;renderBranchAnnouncements();renderAdminAnnouncements();showAlert('ลบประกาศเรียบร้อยแล้ว');}
+            catch(error){console.error('Delete announcement failed:',error);showAlert('ลบประกาศไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules');}
         };
 
         window.setMaintenance = async function(status) {
