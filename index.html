@@ -645,6 +645,54 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             #dynamicTabNav, #adminPortalView .admin-nav-tabs { grid-template-columns: 1fr 1fr !important; }
         }
 
+
+/* Temporary site-wide closure notice */
+#crgTemporaryClosureScreen {
+  position: fixed; inset: 0; z-index: 2147483647;
+  display: flex; align-items: center; justify-content: center;
+  padding: 22px; overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, #243247 0%, #101827 52%, #080d16 100%);
+  color: #e5e7eb; font-family: 'Prompt','Sarabun',sans-serif;
+}
+#crgTemporaryClosureScreen .closure-paper {
+  width: 100%; max-width: 620px; position: relative;
+  padding: 34px 28px 28px; background: #f8fafc; color: #172033;
+  border: 1px solid #cbd5e1; border-top: 7px solid #a51d2d;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55);
+}
+#crgTemporaryClosureScreen .closure-kicker {
+  text-align: center; color: #64748b; font-size: 11px; font-weight: 700;
+  letter-spacing: .18em; border-bottom: 1px solid #cbd5e1; padding-bottom: 14px;
+}
+#crgTemporaryClosureScreen .closure-stamp {
+  display: table; margin: 22px auto 14px; padding: 5px 18px;
+  border: 3px double #a51d2d; color: #a51d2d; font-size: 14px;
+  font-weight: 800; letter-spacing: .12em; transform: rotate(-3deg);
+}
+#crgTemporaryClosureScreen h1 {
+  text-align: center; font-size: clamp(23px,5vw,32px); line-height: 1.35;
+  font-weight: 800; color: #111827; margin: 8px 0 12px;
+}
+#crgTemporaryClosureScreen .closure-subtitle {
+  text-align: center; color: #a51d2d; font-weight: 700; font-size: 14px;
+}
+#crgTemporaryClosureScreen .closure-rule { height: 1px; background: #cbd5e1; margin: 22px 0; }
+#crgTemporaryClosureScreen .closure-body {
+  font-size: 14px; line-height: 1.9; color: #334155; text-align: left;
+}
+#crgTemporaryClosureScreen .closure-status {
+  margin-top: 22px; padding: 13px 15px; background: #fff1f2;
+  border-left: 4px solid #a51d2d; color: #881337; font-size: 13px; line-height: 1.7;
+}
+#crgTemporaryClosureScreen .closure-footer {
+  margin-top: 24px; padding-top: 14px; border-top: 1px solid #cbd5e1;
+  text-align: center; color: #64748b; font-size: 11px; line-height: 1.8;
+}
+@media(max-width:480px) {
+  #crgTemporaryClosureScreen { padding: 14px; }
+  #crgTemporaryClosureScreen .closure-paper { padding: 26px 18px 22px; }
+}
+
 </style>
 
     <style id="crgPremiumLoadingV13">
@@ -2912,6 +2960,25 @@ window.crgConfirm = function(message, title = 'ยืนยันการทำ
   });
 };
 </script>
+
+
+<!-- CRG temporary closure: blocks the entire site until manually removed by the site owner -->
+<section id="crgTemporaryClosureScreen" role="alertdialog" aria-modal="true" aria-labelledby="crgClosureTitle">
+  <div class="closure-paper">
+    <div class="closure-kicker">CRG EMPLOYEE MANUAL · OFFICIAL NOTICE</div>
+    <div class="closure-stamp">ประกาศระงับระบบ</div>
+    <h1 id="crgClosureTitle">ระงับการให้บริการชั่วคราว</h1>
+    <p class="closure-subtitle">TEMPORARY SERVICE SUSPENSION</p>
+    <div class="closure-rule"></div>
+    <div class="closure-body">
+      <p>ตามประกาศของผู้ดูแลระบบ เว็บไซต์ <strong>CRG Employee Manual</strong> จำเป็นต้องหยุดให้บริการชั่วคราว โดยมีผลตั้งแต่บัดนี้เป็นต้นไป</p>
+      <p style="margin-top:12px">การระงับให้บริการครั้งนี้เป็นไปเพื่อดำเนินการตรวจสอบความผิดปกติและแก้ไขปัญหาของระบบ รวมถึงป้องกันผลกระทบที่อาจเกิดขึ้นกับข้อมูลและการใช้งาน</p>
+      <p style="margin-top:12px">ในระหว่างนี้ ผู้ใช้งานจะไม่สามารถเข้าสู่ระบบหรือเข้าถึงเนื้อหาภายในเว็บไซต์ได้</p>
+    </div>
+    <div class="closure-status"><strong>สถานะ:</strong> ปิดให้บริการชั่วคราว<br><strong>กำหนดเปิดใช้งาน:</strong> จะแจ้งให้ทราบอีกครั้งเมื่อการตรวจสอบแล้วเสร็จ</div>
+    <div class="closure-footer">ประกาศโดยผู้ดูแลระบบ CRG Employee Manual<br>ขออภัยในความไม่สะดวก</div>
+  </div>
+</section>
 
 </body>
 </html>
