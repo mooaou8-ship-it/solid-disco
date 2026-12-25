@@ -1984,6 +1984,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
             showLoadingScreen('กำลังเข้าสู่ระบบและโหลดข้อมูลบัญชี กรุณารอสักครู่ อย่าปิดหน้านี้...');
             try {
                 if (accountMode === 'register') {
+                    const closure = document.getElementById('crgTemporaryClosureScreen');
+                    if (closure) closure.style.display = 'flex';
+                    showLoginScreen();
+                    return;
                     const firstName = document.getElementById('employeeFirstName').value.trim();
                     const lastName = document.getElementById('employeeLastName').value.trim();
                     const employeeCode = document.getElementById('employeeCode').value.trim();
@@ -2028,6 +2032,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #93c5fd!important;outline
                 } else {
                     const credential = await signInWithEmailAndPassword(auth, email, password);
                     const profile = await validateSignedInAccount(credential.user, true);
+                    // During temporary closure, only verified administrators may continue.
+                    if (!currentUserIsAdmin) {
+                        stopCloudListeners();
+                        await signOut(auth).catch(() => {});
+                        currentUser = null;
+                        const closure = document.getElementById('crgTemporaryClosureScreen');
+                        if (closure) closure.style.display = 'flex';
+                        showLoginScreen();
+                        return;
+                    }
+                    const closure = document.getElementById('crgTemporaryClosureScreen');
+                    if (closure) closure.style.display = 'none';
                     setupCloudListeners();
                     const visitsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'visits');
                     await addDoc(visitsColRef, { name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(), employeeCode: profile.employeeCode || '', timestamp: Date.now(), date: new Date().toLocaleString('th-TH'), device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'โทรศัพท์มือถือ/แท็บเล็ต' : 'คอมพิวเตอร์' }).catch(e => console.warn('Visit log was not saved; login remains valid:', e));
